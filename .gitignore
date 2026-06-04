@@ -1,0 +1,120 @@
+# ============================================================
+#  .gitignore - PractiaU2 (Android + Python/Jupyter + LaTeX)
+# ============================================================
+
+# -------------------------------------------------------
+#  ANDROID / GRADLE
+# -------------------------------------------------------
+*.iml
+.gradle/
+/local.properties
+/build/
+app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio IDE
+/.idea/caches/
+/.idea/libraries/
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+/.idea/.gitignore
+/.idea/gradle.xml
+/.idea/compiler.xml
+/.idea/misc.xml
+
+# Compiled NDK output (se regenera con ./gradlew)
+app/src/main/cpp/.cxx/
+app/.cxx/
+
+# APKs generados (no van al repo, son artefactos de build)
+*.apk
+*.aab
+*.ap_
+
+# Keystore (NUNCA subir claves al repo)
+*.jks
+*.keystore
+
+# -------------------------------------------------------
+#  PYTHON / JUPYTER
+# -------------------------------------------------------
+
+# Entornos virtuales (son pesados, se recrean con pip install -r requirements.txt)
+practica_morfologia/venv/
+practica_morfologia/.venv/
+.venv/
+venv/
+env/
+
+# Caché de Jupyter
+practica_morfologia/.ipynb_checkpoints/
+.ipynb_checkpoints/
+
+# Caché de Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+.Python
+
+# Archivos de distribución Python
+*.egg-info/
+dist/
+*.egg
+
+# -------------------------------------------------------
+#  LATEX / INFORME
+# -------------------------------------------------------
+
+# Archivos auxiliares generados por pdflatex/bibtex
+informe/*.aux
+informe/*.log
+informe/*.out
+informe/*.toc
+informe/*.lot
+informe/*.lof
+informe/*.bbl
+informe/*.blg
+informe/*.synctex.gz
+informe/*.fls
+informe/*.fdb_latexmk
+informe/*.nav
+informe/*.snm
+informe/*.vrb
+
+# El PDF compilado NO se sube (se genera del .tex)
+# Si quieres subirlo comenta esta línea:
+informe/*.pdf
+
+# -------------------------------------------------------
+#  SISTEMA OPERATIVO
+# -------------------------------------------------------
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Linux
+*~
+
+# -------------------------------------------------------
+#  ARCHIVOS TEMPORALES Y MISCELÁNEOS
+# -------------------------------------------------------
+*.tmp
+*.bak
+*.swp
+*.swo
+*.orig
+*.rej

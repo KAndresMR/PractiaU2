@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212"
+    tools:context=".MainActivity">
+
+    <!-- Pantalla de Video -->
+    <ImageView
+        android:id="@+id/processed_image_view"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="fitCenter"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:contentDescription="Stream de video" />
+
+    <!-- Barra Superior -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/status_card"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="48dp"
+        app:cardBackgroundColor="#CC1E1E1E"
+        app:cardCornerRadius="16dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="8dp">
+
+            <TextView android:id="@+id/text_fps" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="FPS: --" android:textColor="#FFFFFF" android:layout_marginEnd="8dp" />
+            <TextView android:id="@+id/text_latency" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-- ms" android:textColor="#CCCCCC" android:layout_marginEnd="8dp" />
+
+            <View android:layout_width="1dp" android:layout_height="20dp" android:background="#44FFFFFF" android:layout_marginEnd="8dp" />
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="B&amp;W" android:textColor="#FFFFFF" android:textSize="10sp" android:layout_marginEnd="4dp" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switch_grayscale_global"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:scaleX="0.8"
+                android:scaleY="0.8"
+                android:textOn=""
+                android:textOff=""
+                app:showText="false" />
+
+            <ImageButton
+                android:id="@+id/btn_switch_camera"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@android:drawable/ic_menu_camera"
+                android:contentDescription="Cambiar Cámara"
+                app:tint="#2196F3" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Panel Inferior -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/controls_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        app:cardBackgroundColor="#DD1E1E1E"
+        app:cardCornerRadius="24dp"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="12dp">
+
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/tab_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                app:tabIndicatorColor="#2196F3"
+                app:tabSelectedTextColor="#2196F3"
+                app:tabTextColor="#88FFFFFF">
+                <com.google.android.material.tabs.TabItem android:text="Struss" />
+                <com.google.android.material.tabs.TabItem android:text="Chroma" />
+                <com.google.android.material.tabs.TabItem android:text="Filtros" />
+            </com.google.android.material.tabs.TabLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#22FFFFFF"
+                android:layout_marginBottom="16dp" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="20dp">
+
+                <!-- 1. STRUSS -->
+                <LinearLayout
+                    android:id="@+id/layout_struss_controls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="visible">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Efecto Karl Struss (1-A)" android:textColor="#FFFFFF" android:textStyle="bold" />
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switch_effect"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Habilitar Transformación"
+                        android:textColor="#CCCCCC"
+                        android:checked="true"
+                        android:textOn=""
+                        android:textOff="" />
+                    <TextView android:id="@+id/text_alpha_val" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="α = 0.50" android:textColor="#2196F3" android:gravity="end" />
+                    <SeekBar android:id="@+id/seekbar_alpha" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="50" />
+                </LinearLayout>
+
+                <!-- 2. CHROMA -->
+                <LinearLayout
+                    android:id="@+id/layout_chroma_controls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switch_chroma"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Chroma Key (HSV)"
+                        android:textColor="#FFFFFF"
+                        android:textOn=""
+                        android:textOff="" />
+                    <RadioGroup android:id="@+id/rg_chroma_color" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                        <RadioButton android:id="@+id/rb_color_green" android:text="Verde" android:textColor="#FFFFFF" android:checked="true" />
+                        <RadioButton android:id="@+id/rb_color_blue" android:text="Azul" android:textColor="#FFFFFF" />
+                    </RadioGroup>
+                    <TextView android:id="@+id/text_chroma_threshold_val" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sensibilidad: ±25" android:textColor="#2196F3" />
+                    <SeekBar android:id="@+id/seekbar_chroma_threshold" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="60" android:progress="25" />
+                </LinearLayout>
+
+                <!-- 3. RUIDO / FILTROS -->
+                <LinearLayout
+                    android:id="@+id/layout_noise_filter_controls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switch_noise"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Inyectar Ruido"
+                        android:textColor="#FFFFFF"
+                        android:textOn=""
+                        android:textOff="" />
+                    <TextView android:id="@+id/text_noise_gaussian_val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Gaussiano: 15.0" android:textColor="#2196F3" />
+                    <SeekBar android:id="@+id/seekbar_noise_gaussian" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="15" />
+
+                    <TextView android:id="@+id/text_noise_speckle_val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Speckle: 0.15" android:textColor="#2196F3" />
+                    <SeekBar android:id="@+id/seekbar_noise_speckle" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="15" />
+
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#22FFFFFF" android:layout_marginVertical="8dp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switch_filter"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Filtro de Suavizado"
+                        android:textColor="#FFFFFF"
+                        android:textOn=""
+                        android:textOff="" />
+                    <RadioGroup android:id="@+id/rg_filter_type" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                        <RadioButton android:id="@+id/rb_filter_median" android:text="Mediana" android:textColor="#FFFFFF" android:checked="true" />
+                        <RadioButton android:id="@+id/rb_filter_gaussian" android:text="Gauss" android:textColor="#FFFFFF" />
+                    </RadioGroup>
+                    <TextView android:id="@+id/text_filter_kernel_val" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kernel: 3x3" android:textColor="#2196F3" />
+                    <SeekBar android:id="@+id/seekbar_filter_kernel" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="5" android:progress="0" />
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+</androidx.constraintlayout.widget.ConstraintLayout>

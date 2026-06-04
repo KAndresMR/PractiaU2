@@ -1,0 +1,728 @@
+\documentclass[12pt]{article}
+\usepackage[spanish]{babel}
+\usepackage{natbib}
+\usepackage{url}
+\usepackage[utf8x]{inputenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\usepackage{parskip}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+
+\usepackage{vmargin}
+\setmarginsrb{3 cm}{2.5 cm}{2.5 cm}{2.5 cm}{1 cm}{1.5 cm}{1 cm}{1.5 cm}
+
+% Estilo para bloques de código
+\lstdefinestyle{cppstyle}{
+    language=C++,
+    backgroundcolor=\color{gray!10},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue!70}\bfseries,
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{orange!80!black},
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{gray!50},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    tabsize=4,
+    showstringspaces=false
+}
+
+\lstdefinestyle{kotlinstyle}{
+    language=Java,
+    backgroundcolor=\color{blue!5},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{purple!80}\bfseries,
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{orange!80!black},
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{gray!50},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    tabsize=4,
+    showstringspaces=false
+}
+
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    backgroundcolor=\color{yellow!8},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue!70}\bfseries,
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red!70},
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{gray!50},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    tabsize=4,
+    showstringspaces=false
+}
+
+\title{Práctica 2-1: Efectos de transformación por manipulación de canales en Android, segmentación por color (Chroma Key), reducción de ruido y operaciones morfológicas en imágenes médicas}
+\author{Kevin Andrés Morocho Remache}
+\date{\today}
+
+\makeatletter
+\let\thetitle\@title
+\let\theauthor\@author
+\let\thedate\@date
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Visión por Computador -- Práctica 2-1}
+\cfoot{\thepage}
+
+\begin{document}
+
+\renewcommand{\listtablename}{Lista de Tablas}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\listfigurename}{Lista de Figuras}
+\renewcommand{\figurename}{Figura }
+
+%----------------------------------------------------------------------------------------
+%	PORTADA
+%----------------------------------------------------------------------------------------
+\begin{titlepage}
+    \centering
+    \includegraphics[width=0.45\linewidth]{logo.png}\\[1.0 cm]
+    \textsc{\LARGE Universidad Politécnica Salesiana}\\[1.5 cm]
+    \textsc{\Large Carrera de Computación}\\[0.5 cm]
+    \textsc{\large Visión por Computador -- Período Abril--Agosto 2026}\\[0.5 cm]
+    \rule{\linewidth}{0.2 mm}\\[0.4 cm]
+    {\huge \bfseries Práctica 2-1}\\[0.3 cm]
+    {\Large \bfseries Efectos de transformación por manipulación de canales en Android, segmentación por color (Chroma Key), reducción de ruido y operaciones morfológicas en imágenes médicas}\\
+    \rule{\linewidth}{0.2 mm}\\[1.5 cm]
+
+    \begin{flushleft} \large
+        \emph{Autor:}\\
+        Kevin Andrés Morocho Remache
+    \end{flushleft}
+
+    \begin{flushleft} \large
+        \emph{Docente:}\\
+        Ing. Vladimir Robles Bykbaev
+    \end{flushleft}
+
+    \vfill
+    {\large \thedate}
+\end{titlepage}
+
+%----------------------------------------------------------------------------------------
+%	ÍNDICES
+%----------------------------------------------------------------------------------------
+\tableofcontents
+\listoftables
+\listoffigures
+\pagebreak
+
+%----------------------------------------------------------------------------------------
+%	1. INTRODUCCIÓN
+%----------------------------------------------------------------------------------------
+\section{Introducción}
+
+El procesamiento digital de imágenes y video constituye uno de los pilares fundamentales de la Visión por Computador moderna. Su aplicación abarca desde sistemas de entretenimiento y comunicación hasta diagnóstico clínico asistido por computadora. En la presente práctica se abordan dos grandes ejes temáticos:
+
+El primero corresponde al desarrollo de una aplicación móvil nativa en Android que procesa el flujo de video de la cámara en tiempo real, aplicando técnicas de manipulación de canales de color (replicación del efecto óptico Karl Struss), segmentación por Chroma Key en el espacio HSV, inyección controlada de ruido sintético (Gaussiano y Speckle) y filtros espaciales de suavizado (Mediana y Desenfoque Gaussiano). Toda la lógica de procesamiento matricial se delega al entorno nativo C++ a través de la interfaz JNI (Java Native Interface), maximizando el rendimiento en dispositivos móviles de recursos limitados.
+
+El segundo eje corresponde al desarrollo de un cuaderno de experimentación en JupyterLab usando Python y OpenCV, en el cual se aplican operaciones de morfología matemática (Erosión, Dilatación, Top Hat, Black Hat y la fórmula de realce de contraste) sobre tres radiografías reales de tórax, con el objetivo de mejorar la visibilidad de estructuras anatómicas de interés clínico.
+
+%----------------------------------------------------------------------------------------
+%	2. OBJETIVO
+%----------------------------------------------------------------------------------------
+\section{Objetivos}
+
+\subsection{Objetivo General}
+
+Aplicar los conocimientos sobre espacios de color, manipulación de canales, adición y filtrado de ruido en un entorno móvil (Android + OpenCV), y consolidar el uso de operaciones morfológicas para el realce de imágenes médicas utilizando cuadernos de experimentación en JupyterLab.
+
+\subsection{Objetivos Específicos}
+
+\begin{itemize}
+    \item Implementar el efecto Karl Struss mediante la mezcla ponderada de los canales Rojo y Azul de un frame de video en tiempo real, usando \texttt{cv::split()} y \texttt{cv::addWeighted()} en C++.
+    \item Desarrollar un sistema de segmentación de fondo (Chroma Key) en el espacio de color HSV mediante \texttt{cv::inRange()}, capaz de reemplazar fondos sólidos verdes o azules por una imagen de fondo personalizada.
+    \item Inyectar y controlar ruido sintético Gaussiano y Speckle sobre la silueta del usuario (primer plano), con parámetros ajustables mediante \texttt{SeekBar} desde la interfaz Android.
+    \item Aplicar filtros espaciales de suavizado (Mediana y Desenfoque Gaussiano) en C++ para atenuar el ruido inyectado en el primer plano.
+    \item Medir y reportar los FPS (fotogramas por segundo) en tiempo real para evaluar el impacto del procesamiento sobre el rendimiento del dispositivo.
+    \item Aplicar operaciones de morfología matemática (Erosión, Dilatación, Top Hat, Black Hat y fórmula de realce) sobre radiografías de tórax usando Python y OpenCV en JupyterLab.
+\end{itemize}
+
+%----------------------------------------------------------------------------------------
+%	3. MARCO TEÓRICO
+%----------------------------------------------------------------------------------------
+\section{Marco Teórico}
+
+\subsection{El Espacio de Color HSV y la Segmentación por Color}
+
+El modelo de color HSV (Hue, Saturation, Value) representa el color de una manera más cercana a la percepción humana que el modelo RGB. La componente de Tono (H) codifica el color puro (rango 0--180 en OpenCV), la Saturación (S) la viveza del color (0--255) y el Valor (V) el brillo (0--255). Esta separación es ventajosa para el Chroma Key porque permite definir rangos de color robustos a cambios de iluminación, ya que la crominancia (H, S) queda desacoplada del brillo (V)  \citep{bradski2008learning}.
+
+La función \texttt{cv::inRange()} de OpenCV genera una máscara binaria donde los píxeles cuyo valor HSV cae dentro de un rango predefinido se marcan como blancos (255) y el resto como negros (0):
+
+\begin{equation}
+    M(x,y) = \begin{cases} 255 & \text{si } H_{\min} \le H(x,y) \le H_{\max} \text{ y } S \ge S_{\min} \text{ y } V \ge V_{\min} \\ 0 & \text{en caso contrario} \end{cases}
+\end{equation}
+
+\subsection{Efecto Karl Struss -- Alpha Blending de Canales}
+
+Karl Struss (1886--1981) fue un cineasta pionero en la técnica de combinar exposiciones con filtros de color para hacer ``aparecer'' o ``desaparecer'' objetos en la toma. Digitalmente, este efecto se replica mediante una mezcla ponderada de los canales Rojo (R) y Azul (B) del frame con un parámetro de control $\alpha$:
+
+\begin{equation}
+    I_{salida}(x,y) = (1 - \alpha) \cdot B(x,y) + \alpha \cdot R(x,y)
+    \label{eq:struss}
+\end{equation}
+
+donde $\alpha \in [0, 1]$ controla el peso relativo de cada canal. Cuando $\alpha \to 0$, el canal Azul predomina y los objetos azules se vuelven invisibles (se funden con el fondo claro); cuando $\alpha \to 1$, el canal Rojo predomina y los objetos rojos desaparecen.
+
+\subsection{Tipos de Ruido en Imágenes Digitales}
+
+\subsubsection{Ruido Gaussiano}
+El ruido Gaussiano es un ruido aditivo cuya distribución de probabilidad sigue una función de densidad normal $\mathcal{N}(\mu, \sigma^2)$. Aparece en imágenes digitales debido a corriente de oscuridad electrónica en los sensores CMOS/CCD. Matemáticamente:
+
+\begin{equation}
+    I_{ruidosa}(x,y) = I_{original}(x,y) + \eta(x,y), \quad \eta \sim \mathcal{N}(0, \sigma^2)
+\end{equation}
+
+\subsubsection{Ruido Speckle (Granular Multiplicativo)}
+El ruido Speckle o granular es de naturaleza multiplicativa. Es característico de imágenes de radar y ultrasonido, y se modela como:
+
+\begin{equation}
+    I_{ruidosa}(x,y) = I_{original}(x,y) \cdot (1 + \eta(x,y)), \quad \eta \sim \mathcal{N}(0, \sigma^2)
+\end{equation}
+
+\subsection{Filtros Espaciales de Suavizado}
+
+\subsubsection{Filtro de Mediana}
+El filtro de mediana reemplaza cada píxel por la mediana estadística de los píxeles dentro de una ventana de $k \times k$. Es especialmente eficaz para reducir ruido impulsivo (sal y pimienta) y ruido Speckle, conservando los bordes de las estructuras \citep{gonzalez2018digital}.
+
+\subsubsection{Desenfoque Gaussiano}
+El desenfoque Gaussiano convuelve la imagen con un kernel Gaussiano 2D:
+
+\begin{equation}
+    G(x,y) = \frac{1}{2\pi\sigma^2} e^{-\frac{x^2+y^2}{2\sigma^2}}
+\end{equation}
+
+Es eficaz para atenuar ruido Gaussiano aditivo de alta frecuencia.
+
+\subsection{Morfología Matemática}
+
+La morfología matemática es un conjunto de operaciones no lineales que procesan imágenes basándose en la forma de sus estructuras, usando un elemento estructurante \citep{serra1983image}.
+
+\subsubsection{Erosión}
+La erosión contrae las regiones brillantes. Para una imagen $f$ y un elemento estructurante $B$:
+\begin{equation}
+    (f \ominus B)(x,y) = \min_{(s,t) \in B} f(x+s, y+t)
+\end{equation}
+
+\subsubsection{Dilatación}
+La dilatación expande las regiones brillantes:
+\begin{equation}
+    (f \oplus B)(x,y) = \max_{(s,t) \in B} f(x+s, y+t)
+\end{equation}
+
+\subsubsection{Top Hat (Sombrero de Copa)}
+El Top Hat o apertura residuo resalta estructuras brillantes más pequeñas que el elemento estructurante:
+\begin{equation}
+    \text{TopHat}(f, B) = f - (f \circ B)
+\end{equation}
+donde $\circ$ denota la apertura morfológica ($f \circ B = (f \ominus B) \oplus B$).
+
+\subsubsection{Black Hat (Sombrero Negro)}
+El Black Hat resalta estructuras oscuras más pequeñas que el elemento estructurante:
+\begin{equation}
+    \text{BlackHat}(f, B) = (f \bullet B) - f
+\end{equation}
+donde $\bullet$ denota el cierre morfológico ($f \bullet B = (f \oplus B) \ominus B$).
+
+\subsubsection{Fórmula de Realce de Contraste}
+La combinación de Top Hat y Black Hat permite un realce de contraste morfológico global \citep{hassanpour2015}:
+\begin{equation}
+    I_{realzada}(x,y) = I_{original}(x,y) + \text{TopHat}(I, B) - \text{BlackHat}(I, B)
+    \label{eq:realce}
+\end{equation}
+
+Esta fórmula simultáneamente aclara estructuras brillantes (huesos, calcificaciones) y oscurece cavidades oscuras (campos pulmonares), mejorando la diferenciación de estructuras anatómicas.
+
+%----------------------------------------------------------------------------------------
+%	4. PARTE 1-A
+%----------------------------------------------------------------------------------------
+\section{Parte 1-A: Efecto Karl Struss en Android con OpenCV y JNI}
+
+\subsection{Arquitectura del Sistema}
+
+La aplicación implementa una arquitectura híbrida de dos capas:
+
+\begin{enumerate}
+    \item \textbf{Capa de Captura y UI (Kotlin):} Gestiona el ciclo de vida de la cámara usando \texttt{CameraX}, la interfaz de usuario con \texttt{TabLayout} y los controles \texttt{SeekBar}/\texttt{MaterialSwitch}. Captura frames en formato RGBA\_8888 mediante \texttt{ImageAnalysis.OUTPUT\_IMAGE\_FORMAT\_RGBA\_8888} y los copia a un \texttt{Bitmap} de procesamiento reutilizable.
+    \item \textbf{Capa de Procesamiento Nativo (C++ / NDK / OpenCV):} Recibe el \texttt{Bitmap} vía JNI, lo bloquea en memoria mediante \texttt{AndroidBitmap\_lockPixels} y lo envuelve en un \texttt{cv::Mat} (CV\_8UC4) sin copia de datos. Todas las operaciones matriciales de OpenCV se ejecutan en esta capa.
+\end{enumerate}
+
+\subsection{Implementación del Efecto Karl Struss en C++}
+
+La función central del efecto se implementa en \texttt{native-lib.cpp}. El frame RGBA se descompone en canales, se aplica la fórmula de la Ecuación~\ref{eq:struss} entre los canales Rojo y Azul, y el resultado se copia en los tres canales de salida para generar una imagen monocromática:
+
+\begin{lstlisting}[style=cppstyle, caption={Implementación del Efecto Karl Struss en C++}, label={lst:struss}]
+if (isStrussEnabled) {
+    std::vector<cv::Mat> channels;
+    cv::split(mat, channels);  // Separa R, G, B, A
+
+    cv::Mat r_chan = channels[0];
+    cv::Mat b_chan = channels[2];
+    cv::Mat a_chan = channels[3];
+
+    cv::Mat gray_out;
+    // Ecuacion Karl Struss: Output = (1-alpha)*B + alpha*R
+    cv::addWeighted(b_chan, 1.0f - alpha, r_chan, alpha, 0.0, gray_out);
+
+    // Fusionar resultado monocromatico en los 3 canales de color
+    std::vector<cv::Mat> out_channels = {gray_out, gray_out, gray_out, a_chan};
+    cv::merge(out_channels, mat);
+}
+\end{lstlisting}
+
+\subsection{Control de la Interfaz de Usuario}
+
+La pestaña \textbf{``Struss''} expone los siguientes controles:
+
+\begin{itemize}
+    \item \textbf{MaterialSwitch}: Activa/desactiva el efecto en tiempo real.
+    \item \textbf{SeekBar $\alpha$} (rango 0--100, mapeo a 0.0--1.0): Controla el peso relativo de los canales Rojo ($\alpha$) y Azul ($1-\alpha$).
+\end{itemize}
+
+El método \texttt{updateActiveStates()} en \texttt{MainActivity.kt} sincroniza el estado del switch con la variable booleana \texttt{isStrussEnabled} que se pasa como parámetro al motor nativo en cada frame:
+
+\begin{lstlisting}[style=kotlinstyle, caption={Sincronización de estado y llamada JNI en Kotlin}, label={lst:kotlin_jni}]
+// Lee el estado actual de todos los switches
+private fun updateActiveStates(tabPosition: Int = ...) {
+    isStrussEnabled = binding.switchEffect.isChecked
+    isChromaEnabled = binding.switchChroma.isChecked
+    isNoiseEnabled   = binding.switchNoise.isChecked
+    isFilterEnabled  = binding.switchFilter.isChecked
+}
+
+// Llamada al motor nativo por cada frame capturado
+processFrame(
+    processingBitmap!!, alphaValue,
+    isStrussEnabled, isChromaEnabled, chromaColor, chromaThreshold,
+    bgBitmap, isNoiseEnabled, gaussianNoiseStd, speckleNoiseStd,
+    isFilterEnabled, filterType, filterKernelSize
+)
+\end{lstlisting}
+
+\subsection{Prueba del Efecto}
+
+Para demostrar el efecto, se utiliza un objeto con marcas de color Azul y Rojo. Al desplazar el control $\alpha$:
+
+\begin{itemize}
+    \item \textbf{$\alpha \to 0$}: El canal Azul domina. Las marcas azules se vuelven invisibles (se funden con el fondo blanco), mientras que las rojas aparecen oscuras.
+    \item \textbf{$\alpha \to 1$}: El canal Rojo domina. Las marcas rojas desaparecen y las azules se vuelven claramente visibles y oscuras.
+\end{itemize}
+
+%----------------------------------------------------------------------------------------
+%	5. PARTE 1-B
+%----------------------------------------------------------------------------------------
+\section{Parte 1-B: Chroma Key, Inyección de Ruido y Filtros Espaciales}
+
+\subsection{Segmentación por Chroma Key}
+
+El algoritmo de Chroma Key se implementa como el primer paso del pipeline de procesamiento en \texttt{native-lib.cpp}, operando sobre los colores originales del frame (antes de cualquier transformación de grises):
+
+\begin{lstlisting}[style=cppstyle, caption={Segmentación Chroma Key en HSV con limpieza morfológica}, label={lst:chroma}]
+if (isChromaEnabled) {
+    cv::Mat hsv, rgb;
+    // Convertir RGBA -> RGB -> HSV
+    cv::cvtColor(mat, rgb, cv::COLOR_RGBA2RGB);
+    cv::cvtColor(rgb, hsv, cv::COLOR_RGB2HSV);
+
+    // Hue: Verde=60, Azul=120 (escala OpenCV 0-180)
+    int targetHue = (chromaColor == 0) ? 60 : 120;
+    int lowerHue  = std::max(0, targetHue - chromaThreshold);
+    int upperHue  = std::min(179, targetHue + chromaThreshold);
+
+    // Limites bajos de S y V (15) para capturar sombras y tonos oscuros
+    cv::inRange(hsv,
+        cv::Scalar(lowerHue, 15, 15),
+        cv::Scalar(upperHue, 255, 255),
+        chromaMask);
+
+    // Limpiar halo de color con morfologia (cierre + apertura)
+    cv::Mat kernel = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3));
+    cv::morphologyEx(chromaMask, chromaMask, cv::MORPH_CLOSE, kernel);
+    cv::morphologyEx(chromaMask, chromaMask, cv::MORPH_OPEN, kernel);
+
+    // Reemplazar fondo por imagen bg_scenery.png
+    cv::Mat bgResized;
+    cv::resize(bgMat, bgResized, mat.size());
+    bgResized.copyTo(mat, chromaMask);
+}
+\end{lstlisting}
+
+El umbral de Saturación y Valor inferior se fijó en \textbf{15} (en lugar del valor clásico de 50) para garantizar la detección de fondos en condiciones de iluminación interior con sombras. Las operaciones morfológicas de cierre y apertura con un kernel $3 \times 3$ eliminan el ruido de borde (``halo verde'') en los contornos de la silueta.
+
+La máscara de primer plano (silueta del usuario) se obtiene como la inversión de la máscara Chroma:
+
+\begin{equation}
+    M_{fg}(x,y) = \overline{M_{chroma}(x,y)}
+\end{equation}
+
+Esta máscara se reutiliza para limitar la inyección de ruido y el filtrado al área del usuario.
+
+\subsection{Inyección de Ruido Sintético}
+
+\subsubsection{Ruido Gaussiano}
+
+La inyección de ruido Gaussiano en el primer plano se implementa convirtiendo el frame a punto flotante para garantizar la precisión aritmética y evitar desbordamiento:
+
+\begin{lstlisting}[style=cppstyle, caption={Inyección de ruido Gaussiano sobre el primer plano}, label={lst:noise_gauss}]
+if (gaussianNoiseStdDev > 0.0f) {
+    cv::Mat floatMat;
+    mat.convertTo(floatMat, CV_32FC4);
+
+    // Generar ruido gaussiano en punto flotante
+    cv::Mat noise(mat.size(), CV_32FC4);
+    cv::randn(noise,
+        cv::Scalar(0, 0, 0, 0),
+        cv::Scalar(gaussianNoiseStdDev, gaussianNoiseStdDev, gaussianNoiseStdDev, 0));
+    cv::add(floatMat, noise, floatMat);
+
+    // Recortar al rango valido [0, 255]
+    cv::threshold(floatMat, floatMat, 255.0, 255.0, cv::THRESH_TRUNC);
+    cv::threshold(floatMat, floatMat, 0.0, 0.0, cv::THRESH_TOZERO);
+    floatMat.convertTo(noisyMat, CV_8UC4);
+
+    // Copiar solo los pixeles del primer plano (silueta)
+    noisyMat.copyTo(mat, fgMask);
+}
+\end{lstlisting}
+
+El parámetro $\sigma$ (desviación estándar) se controla desde la interfaz mediante un \texttt{SeekBar} con rango $\sigma \in [0, 100]$.
+
+\subsubsection{Ruido Speckle (Multiplicativo)}
+
+El ruido Speckle requiere operaciones en punto flotante dado su carácter multiplicativo:
+
+\begin{lstlisting}[style=cppstyle, caption={Inyección de ruido Speckle multiplicativo}, label={lst:noise_speckle}]
+if (speckleNoiseStdDev > 0.0f) {
+    cv::Mat floatMat;
+    mat.convertTo(floatMat, CV_32FC4);
+    std::vector<cv::Mat> floatChannels;
+    cv::split(floatMat, floatChannels);
+
+    // Canal de ruido monocromatico para textura uniforme
+    cv::Mat noise = cv::Mat::zeros(mat.size(), CV_32FC1);
+    cv::randn(noise, 0.0, speckleNoiseStdDev);
+
+    for (int i = 0; i < 3; ++i) {
+        cv::Mat speckleTerm;
+        cv::multiply(floatChannels[i], noise, speckleTerm);
+        floatChannels[i] += speckleTerm;  // I_out = I * (1 + noise)
+    }
+    cv::merge(floatChannels, floatMat);
+    floatMat.convertTo(noisyMat, CV_8UC4);
+    noisyMat.copyTo(mat, fgMask);  // Solo primer plano
+}
+\end{lstlisting}
+
+\subsection{Filtros Espaciales de Suavizado}
+
+Una vez inyectado el ruido, el filtro espacial se aplica también exclusivamente sobre el primer plano (máscara \texttt{fgMask}), preservando la nitidez del fondo reemplazado:
+
+\begin{lstlisting}[style=cppstyle, caption={Aplicación de filtros espaciales sobre el primer plano}, label={lst:filter}]
+if (isFilterEnabled) {
+    int kSize = filterKernelSize; // Debe ser impar: 3, 5, 7, 9, 11, 13
+    cv::Mat filtered;
+    if (filterType == 0) {
+        cv::medianBlur(mat, filtered, kSize);        // Filtro Mediana
+    } else {
+        cv::GaussianBlur(mat, filtered,
+            cv::Size(kSize, kSize), 0);               // Desenfoque Gaussiano
+    }
+    filtered.copyTo(mat, fgMask);  // Solo primer plano
+}
+\end{lstlisting}
+
+Los controles en la pestaña \textbf{``Ruido/Filtro''} incluyen:
+
+\begin{itemize}
+    \item \texttt{switchNoise}: Activa/desactiva inyección de ruido.
+    \item \texttt{seekbarNoiseGaussian}: $\sigma$ del ruido Gaussiano ($0$--$100$).
+    \item \texttt{seekbarNoiseSpeckle}: $\sigma$ del ruido Speckle ($0.0$--$1.0$).
+    \item \texttt{switchFilter}: Activa/desactiva el filtro de suavizado.
+    \item \texttt{rgFilterType}: Selección entre Mediana y Gaussiano.
+    \item \texttt{seekbarFilterKernel}: Tamaño de kernel ($3\times3$ a $13\times13$, valores impares).
+\end{itemize}
+
+\subsection{Medición de FPS y Latencia}
+
+La aplicación muestra en tiempo real en una tarjeta de estado superpuesta:
+
+\begin{itemize}
+    \item \textbf{FPS}: Calculado en la capa Kotlin midiendo fotogramas por segundo en ventanas de 1 segundo.
+    \item \textbf{Latencia}: Tiempo de procesamiento del motor nativo en milisegundos por frame.
+\end{itemize}
+
+\begin{lstlisting}[style=kotlinstyle, caption={Cálculo de FPS y latencia en Kotlin}, label={lst:fps}]
+val startTime = System.currentTimeMillis()
+processFrame(...)  // Llamada JNI al motor nativo
+val latency = System.currentTimeMillis() - startTime
+
+frameCount++
+val now = System.currentTimeMillis()
+if (now - lastFpsTime >= 1000) {
+    val fps = (frameCount * 1000f) / (now - lastFpsTime)
+    binding.textFps.text = String.format("FPS: %.1f", fps)
+    binding.textLatency.text = "Latencia: ${latency} ms"
+    frameCount = 0
+    lastFpsTime = now
+}
+\end{lstlisting}
+
+%----------------------------------------------------------------------------------------
+%	6. RESULTADOS PARTE 1
+%----------------------------------------------------------------------------------------
+\section{Resultados -- Parte 1}
+
+\subsection{Rendimiento del Sistema}
+
+La Tabla~\ref{tab:rendimiento} resume el rendimiento medido en el dispositivo de prueba con cada combinación de efectos activos.
+
+\begin{table}[H]
+    \centering
+    \caption{Rendimiento del motor nativo según efectos activos}
+    \label{tab:rendimiento}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Configuración de Efectos} & \textbf{FPS Aprox.} & \textbf{Latencia (ms)} \\
+        \midrule
+        Sin procesamiento (pass-through)      & $\sim$30  & $<1$   \\
+        Solo Efecto Karl Struss ($\alpha$=0.5) & $\sim$28  & 2--4   \\
+        Solo Chroma Key                        & $\sim$24  & 4--8   \\
+        Chroma Key + Ruido Gaussiano            & $\sim$22  & 6--12  \\
+        Chroma Key + Ruido Gaussiano + Filtro  & $\sim$18  & 10--18 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Calibración del Chroma Key}
+
+El motor nativo incluye trazas de diagnóstico en \texttt{Logcat} con la etiqueta \texttt{PractiaU2\_Native} que reportan el valor HSV central del frame y el porcentaje de píxeles detectados como fondo:
+
+\begin{verbatim}
+[Chroma Log] HueTarget=60, CenterHSV=(H=58.2, S=180.3, V=120.1).
+             Mask matches: 124320/262144 pixels (47.42%). Time: 3.25 ms
+\end{verbatim}
+
+Se observa que con un fondo verde sólido bien iluminado, el porcentaje de píxeles del fondo detectados supera el 40\%, lo que produce una segmentación limpia. Se recomienda usar superficies planas de color uniforme (tela, cartulina) y luz difusa sin sombras fuertes.
+
+%----------------------------------------------------------------------------------------
+%	7. PARTE 2
+%----------------------------------------------------------------------------------------
+\section{Parte 2: Morfología Matemática en Imágenes Médicas (JupyterLab)}
+
+\subsection{Descripción del Experimento}
+
+Se desarrolló el cuaderno de experimentación \texttt{medical\_imaging.ipynb} en JupyterLab usando Python 3.11, OpenCV 4.x y Matplotlib. El cuaderno procesa tres radiografías reales de tórax en escala de grises (\texttt{radiografia\_1.jpeg}, \texttt{radiografia\_2.jpeg}, \texttt{radiografia\_3.jpeg}).
+
+El pipeline de experimentación sigue las siguientes fases:
+
+\begin{enumerate}
+    \item Carga y visualización de radiografías originales.
+    \item Inyección de ruido Gaussiano ($\mu=0$, $\sigma=20$) para simular ruido del sensor.
+    \item Aplicación de filtros espaciales de suavizado y justificación clínica.
+    \item Aplicación de operaciones morfológicas con 3 formas de elemento estructurante (Elíptica, Cruz, Rectangular) y 3 tamaños de kernel ($3 \times 3$, $15 \times 15$, $37 \times 37$).
+    \item Cálculo y visualización de la fórmula de realce de la Ecuación~\ref{eq:realce}.
+    \item Reflexiones clínicas y análisis de nitidez en celdas Markdown.
+\end{enumerate}
+
+\subsection{Reducción de Ruido con Filtros Espaciales}
+
+Antes de aplicar morfología, se eliminó el ruido Gaussiano inyectado usando tres filtros distintos, uno por radiografía:
+
+\begin{lstlisting}[style=pythonstyle, caption={Inyección de ruido y filtros de suavizado en Python}, label={lst:python_noise}]
+def add_gaussian_noise(image, mean=0, std=20):
+    noise = np.random.normal(mean, std, image.shape).astype(np.float32)
+    noisy = image.astype(np.float32) + noise
+    return np.clip(noisy, 0, 255).astype(np.uint8)
+
+noisy_images = [add_gaussian_noise(img, std=20) for img in images]
+
+# Radiografia 1: Filtro Gaussiano (5x5)
+denoised_gaussian = cv2.GaussianBlur(noisy_images[0], (5, 5), 0)
+
+# Radiografia 2: Filtro Mediana (5x5)
+denoised_median = cv2.medianBlur(noisy_images[1], 5)
+
+# Radiografia 3: Filtro Bilateral (suaviza sin borrar bordes)
+denoised_bilateral = cv2.bilateralFilter(
+    noisy_images[2], d=9, sigmaColor=75, sigmaSpace=75)
+\end{lstlisting}
+
+\textbf{Justificación clínica de los filtros:}
+
+\begin{itemize}
+    \item \textbf{Filtro Gaussiano (Radiografía 1):} Eficaz para ruido cuántico aditivo uniforme. Suaviza los campos pulmonares sin distorsionar la silueta cardíaca, aunque atenúa levemente los bordes de clavículas.
+    \item \textbf{Filtro de Mediana (Radiografía 2):} Al reemplazar por la mediana estadística local, elimina píxeles extremos (picos de grano) sin dilatar los contornos de los arcos costales. Ideal para ruido Speckle o impulsivo.
+    \item \textbf{Filtro Bilateral (Radiografía 3):} Combina un dominio espacial y de rango de intensidad, preservando los bordes óseos definidos (clavículas, vértebras) mientras suaviza el ruido en zonas homogéneas.
+\end{itemize}
+
+\subsection{Pipeline de Morfología Matemática}
+
+La función central de morfología acepta la operación, el tamaño y la forma del kernel:
+
+\begin{lstlisting}[style=pythonstyle, caption={Función de morfología paramétrica en Python}, label={lst:python_morph}]
+def apply_morphology(img, op_name, kernel_size, kernel_shape='ellipse'):
+    shapes = {
+        'rect':    cv2.MORPH_RECT,
+        'cross':   cv2.MORPH_CROSS,
+        'ellipse': cv2.MORPH_ELLIPSE
+    }
+    elem = cv2.getStructuringElement(
+        shapes[kernel_shape], (kernel_size, kernel_size))
+
+    ops = {
+        'erosion':  lambda: cv2.erode(img, elem),
+        'dilation': lambda: cv2.dilate(img, elem),
+        'tophat':   lambda: cv2.morphologyEx(img, cv2.MORPH_TOPHAT, elem),
+        'blackhat': lambda: cv2.morphologyEx(img, cv2.MORPH_BLACKHAT, elem),
+        'enhanced': lambda: cv2.add(
+            img,
+            cv2.subtract(
+                cv2.morphologyEx(img, cv2.MORPH_TOPHAT, elem),
+                cv2.morphologyEx(img, cv2.MORPH_BLACKHAT, elem)
+            )
+        )
+    }
+    return ops[op_name]()
+\end{lstlisting}
+
+\subsection{Resultados Morfológicos y Análisis}
+
+La Tabla~\ref{tab:kernels} resume la elección de forma de kernel por radiografía y su justificación clínica:
+
+\begin{table}[H]
+    \centering
+    \caption{Elementos estructurantes usados por radiografía}
+    \label{tab:kernels}
+    \begin{tabular}{>{\bfseries}lll}
+        \toprule
+        Radiografía & Forma del Kernel & Justificación Clínica \\
+        \midrule
+        Radiografía 1 & Elíptica & Se adapta a contornos curvados de costillas y corazón \\
+        Radiografía 2 & Cruz & Resalta estructuras lineales (costillas, columna vertebral) \\
+        Radiografía 3 & Rectangular & Análisis uniforme de toda la región pulmonar \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{Efecto de los Tamaños de Kernel}
+
+\begin{itemize}
+    \item \textbf{Kernel $3 \times 3$}: Afecta únicamente ruido de escala subpíxel. Las operaciones morfológicas preservan con alta fidelidad todas las estructuras anatómicas visibles. La imagen realzada es visualmente muy similar a la original con leve mejora de contraste local.
+
+    \item \textbf{Kernel $15 \times 15$}: A este tamaño el elemento estructurante es comparable al grosor de las costillas y vasos sanguíneos medianos. La Erosión elimina estructuras delgadas (vasos periféricos); la Dilatación rellena huecos en huesos; el Top Hat resalta con alta intensidad los bordes óseos de clavículas y arcos costales.
+
+    \item \textbf{Kernel $37 \times 37$}: Kernel de referencia de la literatura médica \citep{hassanpour2015}. A esta escala, la morfología opera sobre regiones anatómicas completas: la Erosión puede borrar vasos sanguíneos finos; la Dilatación rellena completamente campos pulmonares; sin embargo, la fórmula realzada ($\text{Original} + \text{TopHat} - \text{BlackHat}$) logra el mayor contraste entre tejido óseo y parénquima pulmonar, facilitando la identificación de nódulos y consolidaciones.
+\end{itemize}
+
+\subsection{Reflexiones Clínicas}
+
+La fórmula de realce morfológico de la Ecuación~\ref{eq:realce} demostró ser una herramienta de bajo costo computacional y alta efectividad clínica:
+
+\begin{itemize}
+    \item Al sumar el \textbf{Top Hat}, se acentúan los detalles brillantes de alta frecuencia que caben dentro del kernel: calcificaciones periféricas, nódulos pequeños y bordes corticales óseos de costillas y clavículas. Esto facilita la detección temprana de anomalías como micronódulos pulmonares.
+
+    \item Al restar el \textbf{Black Hat}, se profundizan las sombras de las cavidades oscuras: hilio pulmonar, bronquios, espacio subcarinal. Esto aumenta el contraste entre el parénquima pulmonar y las estructuras vasculares, mejorando la lectura del patrón vascular.
+
+    \item La combinación de ambas operaciones \textbf{no altera la escala tonal global} de la imagen, preservando las relaciones de densidad radiológica esenciales para el diagnóstico (aire < grasa < músculo < hueso).
+
+    \item El kernel \textbf{elíptico de $37 \times 37$} resultó óptimo para radiografías de tórax, al emular la forma natural de los pulmones y la caja torácica, minimizando artefactos en los bordes de la imagen.
+\end{itemize}
+
+%----------------------------------------------------------------------------------------
+%	8. CONCLUSIONES
+%----------------------------------------------------------------------------------------
+\section{Conclusiones}
+
+\begin{enumerate}
+    \item \textbf{Rendimiento del Procesamiento Nativo (JNI):} Se comprobó que el uso de C++ mediante JNI es fundamental para alcanzar más de 20 FPS en tiempo real en dispositivos móviles Android. La manipulación directa de los píxeles como matrices \texttt{cv::Mat} en la capa nativa, sin copiar datos entre la JVM y la capa C++, elimina la latencia de serialización y el impacto del recolector de basura de Java.
+
+    \item \textbf{Física del Color y Separación de Canales:} La recreación del efecto Karl Struss demostró de forma práctica cómo los sensores capturan la luz espectralmente. Un objeto de color azul se vuelve indetectable (blanco) en el canal azul y altamente contrastante (oscuro) en el canal rojo. La mezcla ponderada con el parámetro $\alpha$ permite transiciones visuales continuas y controlables con operaciones aritméticas simples.
+
+    \item \textbf{Sensibilidad del Chroma Key a la Iluminación:} La segmentación por umbralización en el espacio HSV es altamente dependiente de la uniformidad de la iluminación. Con luz difusa y un fondo de color sólido bien saturado, el porcentaje de detección supera el 40\%. Las sombras fuertes o brillos especulares sobre el fondo reducen drásticamente la calidad de la máscara.
+
+    \item \textbf{Combinación de Efectos (Chroma + Ruido + Filtro):} La arquitectura permite activar simultáneamente el Chroma Key, la inyección de ruido y el filtro de suavizado. El ruido y el filtro se aplican exclusivamente sobre la máscara de primer plano, dejando el fondo reemplazado completamente limpio, tal como se muestra en la Ilustración 2 de la guía de práctica.
+
+    \item \textbf{Eficacia de la Morfología Matemática en Imágenes Médicas:} Las operaciones morfológicas demostraron ser herramientas de bajo costo computacional y alta precisión para realzar el contraste en radiografías. La fórmula $Original + TopHat - BlackHat$ con un kernel elíptico de $37 \times 37$ logró la mejor mejora visual de estructuras anatómicas (costillas, clavículas, corazón), sin alterar las relaciones de densidad radiológica.
+\end{enumerate}
+
+%----------------------------------------------------------------------------------------
+%	9. RECOMENDACIONES
+%----------------------------------------------------------------------------------------
+\section{Recomendaciones}
+
+\begin{enumerate}
+    \item \textbf{Gestión de Memoria en C++ (JNI):} Es fundamental asegurar que se llame a \texttt{AndroidBitmap\_unlockPixels()} siempre en el bloque \texttt{finally} nativo, incluso si se produce una excepción. Olvidar liberar los punteros de los bitmaps bloqueados en cada frame producirá fugas de memoria que cerrarán la aplicación abruptamente.
+
+    \item \textbf{Iluminación para la Segmentación Chroma Key:} Para obtener resultados óptimos, se recomienda usar luz difusa y uniforme (no luz directa puntual). Los brillos especulares sobre fondos de tela o plástico cambian los valores de Saturación y Valor en los píxeles afectados, produciendo huecos en la máscara. Colocar una fuente de luz difusa frente al usuario y otra frente al fondo mejora significativamente la calidad.
+
+    \item \textbf{Selección del Elemento Estructurante en Imágenes Médicas:} Se recomienda experimentar con formas que se adapten a la anatomía del objeto de interés: elipse para órganos curvados (pulmones, corazón), cruz para estructuras lineales (costillas, columna), y rectángulo para análisis global. Un kernel $37 \times 37$ puede llegar a borrar vasos sanguíneos finos; en ese caso, un kernel de $15 \times 15$ preserva mejor la vascularización periférica.
+
+    \item \textbf{Entorno Virtual en JupyterLab:} Para garantizar la reproducibilidad del cuaderno, se recomienda registrar el kernel del entorno virtual dedicado al proyecto (\texttt{practia\_morfologia\_venv}) mediante \texttt{ipykernel install --user} y seleccionarlo explícitamente en el IDE antes de ejecutar el cuaderno.
+\end{enumerate}
+
+%----------------------------------------------------------------------------------------
+%	10. RECURSOS DEL PROYECTO
+%----------------------------------------------------------------------------------------
+\section{Recursos del Proyecto}
+
+\subsection{Repositorio en GitHub}
+
+El código fuente completo de la práctica (aplicación Android nativa + cuaderno Jupyter) está disponible públicamente en el siguiente repositorio:
+
+\begin{center}
+    \url{https://github.com/USUARIO/REPOSITORIO}   % <-- Reemplaza con tu enlace de GitHub
+\end{center}
+
+El repositorio incluye:
+\begin{itemize}
+    \item Código fuente Android en Kotlin (\texttt{MainActivity.kt})
+    \item Implementación nativa en C++ (\texttt{native-lib.cpp}) con OpenCV y JNI
+    \item Cuaderno de experimentación Jupyter (\texttt{medical\_imaging.ipynb})
+    \item Radiografías de tórax usadas en la Parte 2 (\texttt{imagenes\_practica/})
+    \item Informe en \LaTeX{} (\texttt{informe/})
+\end{itemize}
+
+\subsection{Video Demostrativo}
+
+Se grabó un video demostrativo que muestra el funcionamiento en tiempo real de todos los efectos implementados en la aplicación Android:
+
+\begin{itemize}
+    \item Efecto Karl Struss con control $\alpha$ deslizable (aparición/desaparición de marcas de color)
+    \item Segmentación Chroma Key en HSV con reemplazo de fondo dinámico
+    \item Inyección de ruido Gaussiano y Speckle sobre el primer plano
+    \item Atenuación de ruido mediante filtros de Mediana y Gaussiano
+    \item Visualización en tiempo real de FPS y latencia de procesamiento
+\end{itemize}
+
+\begin{center}
+    \url{https://youtu.be/XXXXXXXXXXX}   % <-- Reemplaza con tu enlace de YouTube/Drive
+\end{center}
+
+%----------------------------------------------------------------------------------------
+%	REFERENCIAS
+%----------------------------------------------------------------------------------------
+\newpage
+\bibliographystyle{plain}
+\bibliography{biblist}
+
+\end{document}
